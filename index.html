@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Visibility Audit Scorecard — Free Tool for Agencies</title>
+<meta name="description" content="Free AI Visibility Audit tool. Score how visible any business is to ChatGPT, Google AI Mode, Perplexity & Claude. Built for agencies and SEO professionals.">
+<meta name="keywords" content="AI visibility audit, GEO audit, AEO audit, generative engine optimization, AI search optimization, ChatGPT visibility, local SEO">
+<meta property="og:title" content="AI Visibility Audit Scorecard — Free Tool">
+<meta property="og:description" content="Score how visible any business is to ChatGPT, Google AI, Perplexity & Claude. Free, open-source tool for agencies.">
+<meta property="og:type" content="website">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--border:#475569;
+  --text:#f1f5f9;--text2:#94a3b8;--accent:#3b82f6;--accent2:#60a5fa;
+  --green:#22c55e;--yellow:#eab308;--orange:#f97316;--red:#ef4444;
+  --radius:12px;--shadow:0 4px 6px -1px rgba(0,0,0,.3)
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.container{max-width:900px;margin:0 auto;padding:20px}
+
+/* Header */
+.header{text-align:center;padding:40px 0 30px}
+.header h1{font-size:2rem;background:linear-gradient(135deg,var(--accent2),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.header p{color:var(--text2);font-size:1.05rem}
+.badge{display:inline-block;background:var(--surface);border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-size:.8rem;color:var(--accent2);margin-top:12px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card h2{font-size:1.3rem;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.card h3{font-size:1.1rem;margin:20px 0 10px;color:var(--accent2)}
+
+/* Form */
+label{display:block;font-size:.9rem;color:var(--text2);margin-bottom:6px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.95rem;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{margin-bottom:16px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{opacity:.9}
+.btn-group{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+
+/* Scoring */
+.score-category{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}
+.score-category h4{font-size:1rem;margin-bottom:4px}
+.score-category p{font-size:.85rem;color:var(--text2);margin-bottom:12px}
+.score-slider{display:flex;align-items:center;gap:16px}
+.score-slider input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;background:var(--surface2);outline:none}
+.score-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--accent2)}
+.score-val{font-size:1.3rem;font-weight:700;min-width:50px;text-align:center;color:var(--accent2)}
+
+/* Score Display */
+.score-display{text-align:center;padding:30px}
+.score-big{font-size:5rem;font-weight:800;line-height:1}
+.score-label{font-size:1.1rem;color:var(--text2);margin-top:4px}
+.score-grade{font-size:1.5rem;font-weight:700;margin-top:12px;padding:6px 20px;border-radius:8px;display:inline-block}
+.grade-A{background:rgba(34,197,94,.15);color:var(--green)}
+.grade-B{background:rgba(34,197,94,.1);color:#86efac}
+.grade-C{background:rgba(234,179,8,.15);color:var(--yellow)}
+.grade-D{background:rgba(249,115,22,.15);color:var(--orange)}
+.grade-F{background:rgba(239,68,68,.15);color:var(--red)}
+
+/* Progress Bar */
+.progress-bar{height:12px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:16px 0}
+.progress-fill{height:100%;border-radius:6px;transition:width .5s ease}
+
+/* Queries */
+.query-list{list-style:none}
+.query-list li{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:8px;font-size:.9rem;display:flex;align-items:center;gap:10px}
+.query-list .platform{font-weight:600;color:var(--accent2);min-width:100px}
+.query-list .query-text{color:var(--text);font-style:italic}
+
+/* Report */
+.report{background:#fff;color:#1a1a2e;border-radius:var(--radius);padding:32px;margin-top:20px}
+.report h2{color:#1a1a2e;border-bottom:3px solid var(--accent);padding-bottom:8px;margin-bottom:16px}
+.report h3{color:#334155;margin:20px 0 8px}
+.report table{width:100%;border-collapse:collapse;margin:12px 0}
+.report th,.report td{padding:10px 12px;text-align:left;border-bottom:1px solid #e2e8f0;font-size:.9rem}
+.report th{background:#f1f5f9;font-weight:600;color:#475569}
+.report .finding{background:#fef3c7;border-left:4px solid var(--yellow);padding:12px;margin:8px 0;border-radius:0 8px 8px 0;font-size:.9rem}
+.report .score-box{text-align:center;padding:20px;background:#f8fafc;border-radius:12px;margin:16px 0}
+.report .score-box .big{font-size:3.5rem;font-weight:800;color:var(--accent)}
+
+/* Checklist */
+.checklist{list-style:none}
+.checklist li{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:flex-start;gap:10px;font-size:.9rem}
+.checklist input[type=checkbox]{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex-shrink:0}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:2px solid var(--border);padding-bottom:0}
+.tab{padding:10px 20px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:.95rem;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--text)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Notes */
+.notes-area{width:100%;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.85rem;min-height:60px;margin-top:8px;resize:vertical}
+
+/* Responsive */
+@media(max-width:640px){
+  .form-row{grid-template-columns:1fr}
+  .header h1{font-size:1.5rem}
+  .score-big{font-size:3.5rem}
+  .tabs{overflow-x:auto}
+  .btn-group{flex-direction:column}
+}
+
+/* Print */
+@media print{
+  body{background:#fff;color:#000}
+  .no-print{display:none!important}
+  .report{box-shadow:none;padding:20px;border:none}
+}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.animate-in{animation:fadeIn .4s ease-out}
+
+.hidden{display:none}
+.mt-2{margin-top:16px}
+.mt-3{margin-top:24px}
+.text-center{text-align:center}
+.text-muted{color:var(--text2)}
+.flex-between{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- HEADER -->
+  <div class="header no-print">
+    <h1>🔍 AI Visibility Audit Scorecard</h1>
+    <p>Score how visible any business is to ChatGPT, Google AI Mode, Perplexity &amp; Claude</p>
+    <div class="badge">✨ Free &amp; Open Source — No data sent anywhere</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs no-print">
+    <button class="tab active" onclick="showTab('setup')">1. Setup</button>
+    <button class="tab" onclick="showTab('queries')" id="tab-queries">2. Test Queries</button>
+    <button class="tab" onclick="showTab('scoring')" id="tab-scoring">3. Score</button>
+    <button class="tab" onclick="showTab('report')" id="tab-report">4. Report</button>
+  </div>
+
+  <!-- TAB 1: SETUP -->
+  <div class="tab-content active" id="setup">
+    <div class="card animate-in">
+      <h2>📋 Business Details</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bizName">Business Name *</label>
+          <input type="text" id="bizName" placeholder="e.g., Bright Smile Dental">
+        </div>
+        <div class="form-group">
+          <label for="bizCity">City / Metro Area *</label>
+          <input type="text" id="bizCity" placeholder="e.g., Austin, TX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bizVertical">Business Vertical *</label>
+          <select id="bizVertical">
+            <option value="">Select a vertical...</option>
+            <option value="dentist">Dental Practice</option>
+            <option value="doctor">Medical Practice / Doctor</option>
+            <option value="med spa">Med Spa / Aesthetics</option>
+            <option value="chiropractor">Chiropractor</option>
+            <option value="veterinarian">Veterinarian</option>
+            <option value="lawyer">Law Firm / Attorney</option>
+            <option value="accountant">Accounting / CPA</option>
+            <option value="financial advisor">Financial Advisor</option>
+            <option value="realtor">Real Estate Agent</option>
+            <option value="plumber">Plumber</option>
+            <option value="electrician">Electrician</option>
+            <option value="HVAC technician">HVAC</option>
+            <option value="roofing contractor">Roofing</option>
+            <option value="restaurant">Restaurant</option>
+            <option value="gym">Gym / Fitness Studio</option>
+            <option value="salon">Hair Salon / Barbershop</option>
+            <option value="auto mechanic">Auto Repair</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bizCustomVertical" id="customVerticalLabel" class="hidden">Custom Vertical</label>
+          <input type="text" id="bizCustomVertical" placeholder="e.g., pet grooming" class="hidden">
+          <label for="bizWebsite">Website URL (optional)</label>
+          <input type="text" id="bizWebsite" placeholder="https://...">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="bizNotes">Additional Notes (optional)</label>
+        <textarea id="bizNotes" placeholder="Specialty services, number of locations, competitor names..."></textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="generateAudit()">🚀 Generate Audit Checklist</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: QUERIES -->
+  <div class="tab-content" id="queries">
+    <div class="card animate-in">
+      <h2>🤖 AI Platform Test Queries</h2>
+      <p class="text-muted">Run these queries on each AI platform and note whether the business is mentioned. Check the box if mentioned.</p>
+      <div id="queryList"></div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="showTab('scoring')">Next: Score the Audit →</button>
+        <button class="btn btn-secondary" onclick="copyQueries()">📋 Copy All Queries</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SCORING -->
+  <div class="tab-content" id="scoring">
+    <div class="card animate-in">
+      <h2>📊 AI Visibility Score</h2>
+      <p class="text-muted">Rate each category based on your audit findings. The total score calculates automatically.</p>
+
+      <div class="score-display" id="liveScore">
+        <div class="score-big" id="totalScore">0</div>
+        <div class="score-label">out of 100</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%;background:var(--red)"></div></div>
+        <div class="score-grade grade-F" id="scoreGrade">Not Yet Scored</div>
+      </div>
+
+      <div id="scoringCategories"></div>
+
+      <div class="btn-group">
+        <button class="btn btn-success" onclick="generateReport()">📄 Generate Client Report</button>
+        <button class="btn btn-secondary" onclick="resetScores()">↺ Reset Scores</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: REPORT -->
+  <div class="tab-content" id="report">
+    <div class="card animate-in no-print">
+      <h2>📄 Client-Ready Report</h2>
+      <p class="text-muted">This report is formatted for sharing with prospects. Print or save as PDF.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save as PDF</button>
+        <button class="btn btn-secondary" onclick="copyReport()">📋 Copy as Text</button>
+      </div>
+    </div>
+    <div id="reportOutput"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="text-center mt-3 no-print" style="padding:20px 0;">
+    <p class="text-muted" style="font-size:.85rem">
+      Built with data from 20+ real AI visibility audits · <a href="https://github.com/varunrau/ai-visibility-audit" style="color:var(--accent2)">Open Source on GitHub</a>
+    </p>
+    <p class="text-muted" style="font-size:.75rem;margin-top:8px">
+      No data is collected or sent anywhere. Everything runs in your browser.
+    </p>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const CATEGORIES = [
+  {
+    id: 'entity', name: 'Entity Clarity', max: 15, icon: '🏢',
+    description: 'Can AI correctly identify this business vs similarly-named entities?',
+    guide: 'Score 15 if business has a unique name with no confusion. Score 8 if minor confusion possible. Score 0 if severe entity confusion exists (name matches generic terms, competitors, or closed businesses).',
+    salesHook: 'AI can\'t tell the difference between your business and [confusing entity]. Every AI recommendation might be pulling data from the wrong source.'
+  },
+  {
+    id: 'nap', name: 'NAP Consistency', max: 15, icon: '📍',
+    description: 'Is business name, address, and phone number identical across all platforms?',
+    guide: 'Score 15 if 100% consistent across Google, Yelp, BBB, Healthgrades, Facebook. Score 8 if minor variations exist. Score 0 if contradictions found.',
+    salesHook: 'Your address shows as [X] on Google but [Y] on Yelp. AI doesn\'t know which is correct, so it trusts neither.'
+  },
+  {
+    id: 'schema', name: 'Schema / Structured Data', max: 15, icon: '🏗️',
+    description: 'Does the website have machine-readable structured data for AI to consume?',
+    guide: 'Score 15 for comprehensive schema (LocalBusiness + FAQ + Review + Service). Score 8 for partial (1-2 types). Score 0 if no schema markup exists.',
+    salesHook: 'Your website has zero structured data. AI has to GUESS what your business is — and it\'s guessing wrong.'
+  },
+  {
+    id: 'reviews', name: 'Review Profile Strength', max: 15, icon: '⭐',
+    description: 'Are reviews strong, recent, and distributed across multiple platforms?',
+    guide: 'Score 15 for strong cross-platform reviews (Google + Yelp + specialty sites, 100+ total, 4.5+ stars, recent). Score 8 for Google-only or thin. Score 0 for weak or no reviews.',
+    salesHook: 'You have [X] Google reviews — great. But zero on Bing Places, which is ChatGPT\'s search backend. ChatGPT literally can\'t see your reviews.'
+  },
+  {
+    id: 'trust', name: 'Cross-Platform Trust Signals', max: 15, icon: '🛡️',
+    description: 'Is business data correct and consistent across BBB, Healthgrades, directories?',
+    guide: 'Score 15 for clean, consistent signals everywhere. Score 8 for mixed signals. Score 0 if red flags present (wrong BBB data, negative press, inconsistent info).',
+    salesHook: 'Your BBB listing shows [wrong person] as the owner. When AI sees conflicting data about who runs your business, it drops your trust score.'
+  },
+  {
+    id: 'content', name: 'Website Content Quality', max: 15, icon: '📝',
+    description: 'Is website content rich, original, and formatted for AI extraction?',
+    guide: 'Score 15 for rich, original, AI-optimized content with Q&A format, detailed service pages, and provider bios. Score 8 for basic but functional. Score 0 for thin or template content.',
+    salesHook: 'Your competitor has a 2,000-word page dedicated to [service]. You have a bullet point. When AI users ask detailed questions, guess who gets cited?'
+  },
+  {
+    id: 'differentiators', name: 'Visible Differentiators', max: 10, icon: '💎',
+    description: 'Can AI "see" what makes this business unique (awards, specialties, certifications)?',
+    guide: 'Score 10 if differentiators are in structured data and clearly machine-readable. Score 5 if some visible. Score 0 if all differentiators are invisible to AI.',
+    salesHook: 'You offer [unique service] that nobody else in [city] provides. But it\'s buried on a subpage with no schema. AI doesn\'t know it exists.'
+  }
+];
+
+function getVertical() {
+  const v = document.getElementById('bizVertical').value;
+  if (v === 'other') return document.getElementById('bizCustomVertical').value || 'business';
+  return v || 'business';
+}
+
+// ============ TAB NAVIGATION ============
+function showTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+}
+
+// ============ SETUP ============
+document.getElementById('bizVertical').addEventListener('change', function() {
+  const custom = this.value === 'other';
+  document.getElementById('bizCustomVertical').classList.toggle('hidden', !custom);
+  document.getElementById('customVerticalLabel').classList.toggle('hidden', !custom);
+});
+
+// ============ GENERATE AUDIT ============
+function generateAudit() {
+  const name = document.getElementById('bizName').value.trim();
+  const city = document.getElementById('bizCity').value.trim();
+  const vertical = getVertical();
+
+  if (!name || !city || !vertical) {
+    alert('Please fill in Business Name, City, and Vertical to continue.');
+    return;
+  }
+
+  generateQueries(name, city, vertical);
+  generateScoringUI();
+  showTab('queries');
+}
+
+// ============ QUERIES ============
+function generateQueries(name, city, vertical) {
+  const platforms = [
+    { name: 'ChatGPT', icon: '💬', color: '#10a37f' },
+    { name: 'Perplexity', icon: '🔮', color: '#7c3aed' },
+    { name: 'Google Gemini', icon: '✨', color: '#4285f4' },
+    { name: 'Claude', icon: '🤖', color: '#d97706' }
+  ];
+
+  const queries = [
+    `What is the best ${vertical} in ${city}?`,
+    `Recommend a ${vertical} near ${city}`,
+    `Who are the top-rated ${vertical}s in ${city}?`,
+    `Tell me about ${name} in ${city}`,
+    `Compare ${vertical}s in ${city} — which is the best?`
+  ];
+
+  let html = '';
+  platforms.forEach(p => {
+    html += `<h3 style="color:${p.color}">${p.icon} ${p.name}</h3>`;
+    html += '<ul class="checklist">';
+    queries.forEach((q, i) => {
+      html += `<li>
+        <input type="checkbox" id="q_${p.name}_${i}">
+        <div>
+          <span class="query-text">"${q}"</span>
+          <textarea class="notes-area" placeholder="Paste AI response / notes here..." rows="2" id="note_${p.name}_${i}"></textarea>
+        </div>
+      </li>`;
+    });
+    html += '</ul>';
+  });
+
+  html += `<h3>📊 Mention Summary</h3>
+    <p class="text-muted">After running all queries, check boxes where the business was mentioned by name. This feeds into your scoring.</p>`;
+
+  document.getElementById('queryList').innerHTML = html;
+}
+
+function copyQueries() {
+  const name = document.getElementById('bizName').value.trim();
+  const city = document.getElementById('bizCity').value.trim();
+  const vertical = getVertical();
+
+  const queries = [
+    `What is the best ${vertical} in ${city}?`,
+    `Recommend a ${vertical} near ${city}`,
+    `Who are the top-rated ${vertical}s in ${city}?`,
+    `Tell me about ${name} in ${city}`,
+    `Compare ${vertical}s in ${city} — which is the best?`
+  ];
+
+  const text = 'AI Visibility Audit Queries for ' + name + '\n\n' +
+    'Run these on ChatGPT, Perplexity, Google Gemini, and Claude:\n\n' +
+    queries.map((q, i) => `${i+1}. "${q}"`).join('\n');
+
+  navigator.clipboard.writeText(text).then(() => alert('Queries copied to clipboard!'));
+}
+
+// ============ SCORING ============
+function generateScoringUI() {
+  let html = '';
+  CATEGORIES.forEach(cat => {
+    html += `
+    <div class="score-category">
+      <div class="flex-between">
+        <h4>${cat.icon} ${cat.name}</h4>
+        <span class="text-muted" style="font-size:.8rem">Max: ${cat.max} pts</span>
+      </div>
+      <p>${cat.description}</p>
+      <details style="margin:8px 0">
+        <summary style="cursor:pointer;color:var(--accent2);font-size:.85rem">📖 Scoring Guide</summary>
+        <p style="font-size:.85rem;margin-top:8px;padding:8px;background:var(--surface);border-radius:6px">${cat.guide}</p>
+        <p style="font-size:.85rem;margin-top:6px;padding:8px;background:rgba(234,179,8,.1);border-radius:6px;border-left:3px solid var(--yellow)">💡 <strong>Sales Hook:</strong> "${cat.salesHook}"</p>
+      </details>
+      <div class="score-slider">
+        <input type="range" min="0" max="${cat.max}" value="0" id="score_${cat.id}" oninput="updateScore('${cat.id}', this.value)">
+        <span class="score-val" id="val_${cat.id}">0</span>
+      </div>
+      <textarea class="notes-area" placeholder="Notes for this category..." id="notes_${cat.id}"></textarea>
+    </div>`;
+  });
+  document.getElementById('scoringCategories').innerHTML = html;
+}
+
+function updateScore(id, val) {
+  document.getElementById('val_' + id).textContent = val;
+  recalcTotal();
+}
+
+function recalcTotal() {
+  let total = 0;
+  CATEGORIES.forEach(cat => {
+    total += parseInt(document.getElementById('score_' + cat.id)?.value || 0);
+  });
+
+  document.getElementById('totalScore').textContent = total;
+
+  // Progress bar
+  const fill = document.getElementById('progressFill');
+  fill.style.width = total + '%';
+  if (total >= 80) fill.style.background = 'var(--green)';
+  else if (total >= 60) fill.style.background = '#86efac';
+  else if (total >= 40) fill.style.background = 'var(--yellow)';
+  else if (total >= 20) fill.style.background = 'var(--orange)';
+  else fill.style.background = 'var(--red)';
+
+  // Grade
+  const gradeEl = document.getElementById('scoreGrade');
+  gradeEl.className = 'score-grade ';
+  if (total >= 80) { gradeEl.textContent = 'A — Strong AI Visibility'; gradeEl.classList.add('grade-A'); }
+  else if (total >= 60) { gradeEl.textContent = 'B — Moderate (Gaps Exist)'; gradeEl.classList.add('grade-B'); }
+  else if (total >= 40) { gradeEl.textContent = 'C — Poor (Significant Gaps)'; gradeEl.classList.add('grade-C'); }
+  else if (total >= 20) { gradeEl.textContent = 'D — Very Poor (Nearly Invisible)'; gradeEl.classList.add('grade-D'); }
+  else { gradeEl.textContent = 'F — Critical (AI Blind Spot)'; gradeEl.classList.add('grade-F'); }
+}
+
+function resetScores() {
+  CATEGORIES.forEach(cat => {
+    const slider = document.getElementById('score_' + cat.id);
+    if (slider) { slider.value = 0; document.getElementById('val_' + cat.id).textContent = '0'; }
+  });
+  recalcTotal();
+}
+
+// ============ REPORT ============
+function generateReport() {
+  const name = document.getElementById('bizName').value.trim();
+  const city = document.getElementById('bizCity').value.trim();
+  const vertical = getVertical();
+  const website = document.getElementById('bizWebsite').value.trim();
+  const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  let total = 0;
+  let breakdown = '';
+  let findings = [];
+
+  CATEGORIES.forEach(cat => {
+    const score = parseInt(document.getElementById('score_' + cat.id)?.value || 0);
+    total += score;
+    const notes = document.getElementById('notes_' + cat.id)?.value || '';
+    const pct = Math.round((score / cat.max) * 100);
+    let status = '✅';
+    if (pct < 50) status = '🔴';
+    else if (pct < 75) status = '🟡';
+    breakdown += `<tr><td>${status} ${cat.name}</td><td><strong>${score}</strong> / ${cat.max}</td><td>${pct}%</td></tr>`;
+    if (notes) findings.push({ category: cat.name, icon: cat.icon, note: notes, score, max: cat.max });
+  });
+
+  let grade, gradeClass, interpretation;
+  if (total >= 80) { grade = 'A'; gradeClass = 'grade-A'; interpretation = 'Strong AI visibility. The business is well-positioned for AI search.'; }
+  else if (total >= 60) { grade = 'B'; gradeClass = 'grade-B'; interpretation = 'Moderate visibility with gaps. Competitors may be capturing AI-driven leads.'; }
+  else if (total >= 40) { grade = 'C'; gradeClass = 'grade-C'; interpretation = 'Poor visibility. Significant opportunities are being lost to AI search.'; }
+  else if (total >= 20) { grade = 'D'; gradeClass = 'grade-D'; interpretation = 'Very poor visibility. The business is nearly invisible to AI systems.'; }
+  else { grade = 'F'; gradeClass = 'grade-F'; interpretation = 'Critical — AI systems cannot reliably find or recommend this business.'; }
+
+  let findingsHtml = '';
+  if (findings.length > 0) {
+    findingsHtml = '<h3>Key Findings</h3>';
+    findings.forEach(f => {
+      findingsHtml += `<div class="finding"><strong>${f.icon} ${f.category} (${f.score}/${f.max}):</strong> ${f.note}</div>`;
+    });
+  }
+
+  const html = `
+  <div class="report">
+    <h2>AI Visibility Audit Report</h2>
+    <p><strong>${name}</strong> — ${city}${website ? ' · ' + website : ''}</p>
+    <p style="color:#64748b;font-size:.85rem">Audit Date: ${today}</p>
+
+    <div class="score-box">
+      <div class="big">${total}/100</div>
+      <div class="score-grade ${gradeClass}" style="margin-top:8px">Grade: ${grade}</div>
+      <p style="margin-top:12px;color:#64748b">${interpretation}</p>
+    </div>
+
+    <h3>Score Breakdown</h3>
+    <table>
+      <thead><tr><th>Category</th><th>Score</th><th>%</th></tr></thead>
+      <tbody>${breakdown}</tbody>
+      <tfoot><tr style="font-weight:700;background:#f1f5f9"><td>TOTAL</td><td>${total} / 100</td><td>${total}%</td></tr></tfoot>
+    </table>
+
+    ${findingsHtml}
+
+    <h3>What This Means</h3>
+    <p>With <strong>2.5 billion monthly users</strong> on Google AI Overviews and <strong>60% of searches</strong> ending without a click, AI visibility is no longer optional. Businesses that optimize for AI search now will capture customers that competitors miss.</p>
+    <p>AI search traffic <strong>converts at 14.2%</strong> — 5x higher than traditional organic search. For a ${vertical} where each new customer represents significant lifetime value, even a modest improvement in AI visibility can generate substantial revenue.</p>
+
+    <h3>Recommended Next Steps</h3>
+    <ol style="padding-left:20px;line-height:2">
+      <li>Fix entity confusion and NAP inconsistencies across all platforms</li>
+      <li>Implement comprehensive schema markup (LocalBusiness, FAQ, Review)</li>
+      <li>Create AI-optimized content that directly answers customer questions</li>
+      <li>Ensure Bing Places profile is claimed and complete (ChatGPT's data source)</li>
+      <li>Build a review strategy across multiple platforms, not just Google</li>
+    </ol>
+
+    <div style="margin-top:24px;padding:16px;background:#eff6ff;border-radius:8px;text-align:center">
+      <p style="font-weight:600;color:#1e40af">Want help fixing these issues?</p>
+      <p style="color:#3b82f6;font-size:.9rem">Reply to this report to schedule a free 15-minute consultation.</p>
+    </div>
+
+    <p style="margin-top:24px;font-size:.75rem;color:#94a3b8;text-align:center">
+      Generated by AI Visibility Audit Scorecard · github.com/varunrau/ai-visibility-audit
+    </p>
+  </div>`;
+
+  document.getElementById('reportOutput').innerHTML = html;
+  showTab('report');
+}
+
+function copyReport() {
+  const name = document.getElementById('bizName').value.trim();
+  const city = document.getElementById('bizCity').value.trim();
+  const vertical = getVertical();
+  const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  let total = 0;
+  let lines = [`AI VISIBILITY AUDIT REPORT`, `${name} — ${city}`, `Date: ${today}`, ``, `SCORE BREAKDOWN:`];
+
+  CATEGORIES.forEach(cat => {
+    const score = parseInt(document.getElementById('score_' + cat.id)?.value || 0);
+    total += score;
+    const notes = document.getElementById('notes_' + cat.id)?.value || '';
+    lines.push(`  ${cat.icon} ${cat.name}: ${score}/${cat.max}${notes ? ' — ' + notes : ''}`);
+  });
+
+  let grade;
+  if (total >= 80) grade = 'A (Strong)';
+  else if (total >= 60) grade = 'B (Moderate)';
+  else if (total >= 40) grade = 'C (Poor)';
+  else if (total >= 20) grade = 'D (Very Poor)';
+  else grade = 'F (Critical)';
+
+  lines.push(``, `TOTAL: ${total}/100 — Grade: ${grade}`);
+  lines.push(``, `KEY CONTEXT:`);
+  lines.push(`• 2.5B monthly users on Google AI Overviews`);
+  lines.push(`• 60% of searches end without a click`);
+  lines.push(`• AI search traffic converts at 14.2% (5x traditional organic)`);
+  lines.push(`• 84% of brands don't track AI visibility`);
+
+  navigator.clipboard.writeText(lines.join('\n')).then(() => alert('Report copied to clipboard!'));
+}
+</script>
+</body>
+</html>
